@@ -1,0 +1,47 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-indnet}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-indnet_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-indnet}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: 4000
+      DATABASE_URL: postgres://${POSTGRES_USER:-indnet}:${POSTGRES_PASSWORD:-indnet_pass}@db:5432/${POSTGRES_DB:-indnet}
+      JWT_SECRET: ${JWT_SECRET:-change-this-secret-before-production}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@indnet.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin@123}
+      SEED_DEMO: ${SEED_DEMO:-true}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-claude-sonnet-5-5}
+    ports:
+      - "4000:4000"
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+    volumes:
+      # Real photos in frontend/public/media appear without rebuilding the frontend image
+      - ./frontend/public/media:/usr/share/nginx/html/media:ro
+
+volumes:
+  pgdata:
