@@ -11,7 +11,7 @@ requests with proposals, messaging, notifications, dashboards, admin verificatio
 cp .env.example .env        # optional, defaults work
 docker compose up --build
 ```
-- App: http://localhost:8080
+- App: http://localhost:5173
 - API: http://localhost:4000/api/health
 
 First start creates the tables and seeds demo data.
