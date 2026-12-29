@@ -29,6 +29,7 @@ services:
       SEED_DEMO: ${SEED_DEMO:-true}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       AI_MODEL: ${AI_MODEL:-claude-sonnet-5-5}
+      TRUST_PROXY: ${TRUST_PROXY:-1}
     ports:
       - "4000:4000"
 

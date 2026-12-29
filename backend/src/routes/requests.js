@@ -39,6 +39,7 @@ r.post('/:id/proposal', wrap(async (req, res) => {
   const c = await needCompany(req.user.id);
   const { proposal, price } = req.body || {};
   if (!proposal) throw httpError(400, 'Proposal text is required');
+  if (price && !(Number(price) >= 0)) throw httpError(400, 'Price must be a positive number');
   const { rows } = await q(
     `UPDATE requests SET status='proposal', proposal=$1, proposal_price=$2, updated_at=now()
      WHERE id=$3 AND to_company=$4 AND status='pending' RETURNING *`, [proposal, price || null, req.params.id, c.id]);

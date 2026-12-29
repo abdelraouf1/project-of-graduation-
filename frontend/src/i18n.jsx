@@ -4,6 +4,15 @@ import rtlCss from 'bootstrap/dist/css/bootstrap.rtl.min.css?url';
 
 const dict = {
   en: {
+    nav_links: 'Private links', not_found: 'This page does not exist.', pause_video: 'Pause video', play_video: 'Play video', you: 'You', demo_need: 'I need CNC milling for spare parts',
+    links_sub: 'Secret share links only people you send them to can open.', link_name: 'Link name', link_url: 'Web address (leave empty to share your company profile)', link_url_required: 'Web address',
+    link_note: 'Note for the visitor', passcode: 'Passcode (optional)', expires_in: 'Expires', never: 'Never', days_1: 'In 1 day', days_7: 'In 7 days', days_30: 'In 30 days', create_link: 'Create link',
+    total_links: 'Links', active_links: 'Active', total_views: 'Views', protected_links: 'With passcode', copy: 'Copy', copied: 'Copied', open: 'Open', revoke: 'Revoke', restore: 'Restore', remove: 'Delete',
+    confirm_delete: 'Delete this link? Anyone holding it will lose access.', active: 'Active', revoked: 'Revoked', expired: 'Expired', views: 'views', no_links: 'No links yet. Create your first one above.',
+    enter_passcode: 'This link is protected. Enter the passcode.', unlock: 'Unlock', shared_with_you: 'Shared with you', visit: 'Open the shared page',
+    chat_title: 'Chat with the assistant', chat_hint: 'Ask about your requests, the platform, or who to source from.', chat_placeholder: 'Type a question...',
+    engine_claude: 'Answered by Claude', engine_local: 'Answered by the built-in engine', thinking: 'Thinking...',
+    improve_ai: 'Improve with AI', strength: 'Profile strength', suggested: 'Suggested description', use_text: 'Use this text',
     nav_home: 'Home', nav_directory: 'Directory', nav_assistant: 'AI Assistant', nav_dashboard: 'Dashboard', nav_requests: 'Requests',
     nav_messages: 'Messages', nav_admin: 'Admin', nav_profile: 'Profile', login: 'Log in', register: 'Sign up', logout: 'Log out',
     hero_kicker: 'Industrial networking, powered by AI', hero_title: 'Connect your factory to the whole industrial network',
@@ -24,6 +33,15 @@ const dict = {
     footer: 'Industrial Networking and Collaboration Platform · Faculty of Computers and Information, Mansoura University',
   },
   ar: {
+    nav_links: 'الروابط الخاصة', not_found: 'هذه الصفحة غير موجودة.', pause_video: 'إيقاف الفيديو', play_video: 'تشغيل الفيديو', you: 'أنت', demo_need: 'أحتاج خراطة CNC لقطع الغيار',
+    links_sub: 'روابط مشاركة سرية لا يفتحها إلا من ترسلها إليه.', link_name: 'اسم الرابط', link_url: 'عنوان الويب (اتركه فارغاً لمشاركة ملف شركتك)', link_url_required: 'عنوان الويب',
+    link_note: 'ملاحظة للزائر', passcode: 'رمز المرور (اختياري)', expires_in: 'ينتهي', never: 'أبداً', days_1: 'بعد يوم', days_7: 'بعد 7 أيام', days_30: 'بعد 30 يوماً', create_link: 'إنشاء الرابط',
+    total_links: 'الروابط', active_links: 'النشطة', total_views: 'المشاهدات', protected_links: 'برمز مرور', copy: 'نسخ', copied: 'تم النسخ', open: 'فتح', revoke: 'إيقاف', restore: 'استعادة', remove: 'حذف',
+    confirm_delete: 'حذف هذا الرابط؟ سيفقد كل من يملكه إمكانية الوصول.', active: 'نشط', revoked: 'موقوف', expired: 'منتهي', views: 'مشاهدة', no_links: 'لا توجد روابط بعد. أنشئ أول رابط من الأعلى.',
+    enter_passcode: 'هذا الرابط محمي. أدخل رمز المرور.', unlock: 'فتح', shared_with_you: 'تمت مشاركته معك', visit: 'فتح الصفحة المشاركة',
+    chat_title: 'تحدث مع المساعد', chat_hint: 'اسأل عن طلباتك أو المنصة أو عمن يمكنك التوريد منه.', chat_placeholder: 'اكتب سؤالك...',
+    engine_claude: 'الإجابة من Claude', engine_local: 'الإجابة من المحرك المدمج', thinking: 'جارٍ التفكير...',
+    improve_ai: 'حسّن بالذكاء الاصطناعي', strength: 'قوة الملف', suggested: 'وصف مقترح', use_text: 'استخدم هذا النص',
     nav_home: 'الرئيسية', nav_directory: 'الدليل', nav_assistant: 'المساعد الذكي', nav_dashboard: 'لوحة التحكم', nav_requests: 'الطلبات',
     nav_messages: 'الرسائل', nav_admin: 'الإدارة', nav_profile: 'الملف الشخصي', login: 'تسجيل الدخول', register: 'إنشاء حساب', logout: 'تسجيل الخروج',
     hero_kicker: 'شبكة صناعية مدعومة بالذكاء الاصطناعي', hero_title: 'اربط مصنعك بالشبكة الصناعية بأكملها',

@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { q } from '../db.js';
-import { wrap, httpError, auth, myCompany } from '../middleware.js';
+import { wrap, httpError, auth, myCompany, safeUrl } from '../middleware.js';
 
 const r = Router();
 const BASE = `SELECT c.*, u.role FROM companies c JOIN users u ON u.id=c.user_id`;
@@ -27,12 +27,15 @@ r.put('/me', auth, wrap(async (req, res) => {
   const c = await myCompany(req.user.id);
   if (!c) throw httpError(400, 'No company profile for this account');
   const b = req.body || {};
+  const website = b.website == null ? c.website : safeUrl(b.website);
+  // Photos may be a bundled /media/ file or a web address
+  const logo = b.logo_url == null ? c.logo_url : /^\/(?!\/)/.test(b.logo_url) ? b.logo_url : safeUrl(b.logo_url);
   const { rows } = await q(
     `UPDATE companies SET name=$1, industry=$2, city=$3, country=$4, description=$5, capabilities=$6,
        certifications=$7, website=$8, logo_url=$9 WHERE id=$10 RETURNING *`,
     [b.name ?? c.name, b.industry ?? c.industry, b.city ?? c.city, b.country ?? c.country, b.description ?? c.description,
       b.capabilities ? toList(b.capabilities) : c.capabilities, b.certifications ?? c.certifications,
-      b.website ?? c.website, b.logo_url ?? c.logo_url, c.id]);
+      website, logo, c.id]);
   res.json(rows[0]);
 }));
 

@@ -45,7 +45,7 @@ export function MediaSlot({ src, alt = '', className = '', children, priority = 
           src={src}
           alt={alt}
           loading={priority ? 'eager' : 'lazy'}
-          fetchPriority={priority ? 'high' : 'low'}
+          fetchpriority={priority ? 'high' : 'low'}
           decoding={priority ? 'sync' : 'async'}
           onError={() => setOk(false)}
         />
@@ -76,4 +76,48 @@ export const Gear = ({ size = 120, className = '' }) => (
 export function Alert({ error, ok }) {
   if (!error && !ok) return null;
   return <div className={`alert alert-${error ? 'danger' : 'success'} py-2`}>{error || ok}</div>;
+}
+
+// Thin bar at the top that follows how far the page is scrolled
+export function ScrollProgress() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const update = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      ref.current.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`;
+      document.documentElement.classList.toggle('scrolled', window.scrollY > 24);
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => { window.removeEventListener('scroll', update); window.removeEventListener('resize', update); };
+  }, []);
+  return <div ref={ref} className="scroll-progress" aria-hidden="true" />;
+}
+
+// Muted looping background video with a poster image; stays still for "reduce motion" users
+export function HeroVideo({ src, poster }) {
+  const { t } = useLang();
+  const ref = useRef(null);
+  const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    v.muted = true; // required for autoplay
+    if (playing) v.play().catch(() => setPlaying(false)); else v.pause();
+  }, [playing]);
+  return (
+    <>
+      <div className="media-fallback" aria-hidden="true" />
+      {failed
+        ? <img className="media-el" src={poster} alt="" />
+        : <video ref={ref} className="media-el" src={src} poster={poster} autoPlay={playing} muted loop playsInline preload="auto" aria-hidden="true" onError={() => setFailed(true)} />}
+      {!failed && (
+        <button type="button" className="video-toggle" onClick={() => setPlaying(!playing)} aria-label={t(playing ? 'pause_video' : 'play_video')}>
+          <i className={`bi ${playing ? 'bi-pause-fill' : 'bi-play-fill'}`} />
+        </button>
+      )}
+    </>
+  );
 }

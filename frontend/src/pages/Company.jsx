@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../auth';
 import { useLang } from '../i18n';
@@ -10,9 +10,11 @@ export default function Company() {
   const { t, lang } = useLang();
   const { company: mine, user } = useAuth();
   const nav = useNavigate();
+  const [sp] = useSearchParams();
+  const goal = sp.get('goal') || ''; // set when arriving from the AI assistant
   const [c, setC] = useState(null);
-  const [mode, setMode] = useState(null); // 'request' | 'report'
-  const [form, setForm] = useState({ title: '', message: '', goal: '' });
+  const [mode, setMode] = useState(goal ? 'request' : null); // 'request' | 'report'
+  const [form, setForm] = useState({ title: '', message: '', goal });
   const [msg, setMsg] = useState({});
   const [busy, setBusy] = useState(false);
   useEffect(() => { api('/companies/' + id).then(setC).catch((e) => setMsg({ error: e.message })); }, [id]);
@@ -54,7 +56,7 @@ export default function Company() {
         {c.website && <a href={c.website} target="_blank" rel="noreferrer">{c.website}</a>}
       </div>
       <Alert error={msg.error} ok={msg.ok} />
-      {mode && (
+      {mode && !own && user.role !== 'admin' && (
         <form className="card p-4 mt-3" onSubmit={submit}>
           <h5>{mode === 'request' ? t('send_request') : t('report')}</h5>
           {mode === 'request' && (<>
