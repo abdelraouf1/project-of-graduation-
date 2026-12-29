@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../auth';
 import { useLang } from '../i18n';
 import { Alert } from '../ui';
@@ -9,13 +9,11 @@ const DEMOS = [['delta@demo.com', 'Factory'], ['alpha@demo.com', 'Supplier'], ['
 export function Login() {
   const { t } = useLang();
   const { login } = useAuth();
-  const nav = useNavigate();
-  const loc = useLocation();
   const [f, setF] = useState({ email: '', password: '' });
   const [err, setErr] = useState('');
   const submit = async (e) => {
     e.preventDefault(); setErr('');
-    try { const u = await login(f.email, f.password); nav(loc.state?.from || (u.role === 'admin' ? '/admin' : '/dashboard')); }
+    try { await login(f.email, f.password); } // GuestOnly then redirects to the requested page
     catch (x) { setErr(x.message); }
   };
   return (
@@ -42,13 +40,12 @@ export function Login() {
 export function Register() {
   const { t } = useLang();
   const { register } = useAuth();
-  const nav = useNavigate();
   const [f, setF] = useState({ role: 'factory', email: '', password: '', companyName: '', industry: '', city: '', country: 'Egypt', description: '', capabilities: '' });
   const [err, setErr] = useState('');
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const submit = async (e) => {
     e.preventDefault(); setErr('');
-    try { await register(f); nav('/dashboard'); } catch (x) { setErr(x.message); }
+    try { await register(f); } catch (x) { setErr(x.message); }
   };
   return (
     <div className="page container" style={{ maxWidth: 720 }}>

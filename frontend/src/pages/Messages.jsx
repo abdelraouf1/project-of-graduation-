@@ -12,20 +12,27 @@ export default function Messages() {
   const [convs, setConvs] = useState([]);
   const [thread, setThread] = useState({ partner: null, messages: [] });
   const [text, setText] = useState('');
+  const [err, setErr] = useState('');
   const endRef = useRef(null);
   const loadConvs = () => api('/messages/conversations').then(setConvs).catch(() => {});
-  const loadThread = () => to && api('/messages/thread/' + to).then(setThread).catch(() => {});
+  const current = useRef(to);
+  current.current = to;
+  // Ignore late replies for a conversation the user has already left
+  const loadThread = () => to && api('/messages/thread/' + to)
+    .then((d) => { if (current.current === to) setThread(d); })
+    .catch((e) => { if (current.current === to) setErr(e.message); });
   useEffect(() => {
+    setThread({ partner: null, messages: [] }); setErr('');
     loadConvs(); loadThread();
     const id = setInterval(() => { if (document.hidden) return; loadConvs(); loadThread(); }, 5000);
     return () => clearInterval(id);
   }, [to]);
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [thread.messages.length]);
+  useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, [thread.messages.length]);
   const send = async (e) => {
     e.preventDefault();
     if (!text.trim()) return;
-    await api('/messages', { method: 'POST', body: { to_user: to, body: text } });
-    setText(''); loadThread(); loadConvs();
+    try { await api('/messages', { method: 'POST', body: { to_user: to, body: text } }); } catch (x) { setErr(x.message); return; }
+    setText(''); setErr(''); loadThread(); loadConvs();
   };
   return (
     <div className="page container">
@@ -43,6 +50,7 @@ export default function Messages() {
         <div className="col-md-8"><div className="card">
           {!to ? <div className="p-5 text-center text-secondary">{t('select_chat')}</div> : (<>
             <div className="p-3 border-bottom"><strong>{thread.partner?.name}</strong></div>
+            {err && <div className="alert alert-danger m-3 mb-0 py-2">{err}</div>}
             <div className="chat">
               {thread.messages.map((m) => <div key={m.id} className={`bubble ${m.from_user === user.id ? 'me' : ''}`}>{m.body}</div>)}
               <div ref={endRef} />

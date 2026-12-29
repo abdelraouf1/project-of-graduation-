@@ -63,3 +63,18 @@ CREATE INDEX IF NOT EXISTS idx_messages_pair ON messages(from_user, to_user);
 CREATE INDEX IF NOT EXISTS idx_messages_to_unread ON messages(to_user) WHERE NOT read;
 CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id, read);
 CREATE INDEX IF NOT EXISTS idx_companies_verified ON companies(verified);
+CREATE TABLE IF NOT EXISTS private_links (
+  id SERIAL PRIMARY KEY,
+  user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  token TEXT UNIQUE NOT NULL,
+  label TEXT NOT NULL,
+  target_url TEXT NOT NULL DEFAULT '',
+  note TEXT NOT NULL DEFAULT '',
+  passcode_hash TEXT,
+  expires_at TIMESTAMPTZ,
+  revoked BOOLEAN NOT NULL DEFAULT false,
+  views INT NOT NULL DEFAULT 0,
+  last_viewed_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_private_links_user ON private_links(user_id);

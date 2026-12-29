@@ -36,7 +36,7 @@ export default function Requests() {
             {r.proposal && <div className="panel p-3 mb-2"><small className="text-amber">{t('proposal')}</small><div>{r.proposal}</div>{r.proposal_price && <strong>{Number(r.proposal_price).toLocaleString()} EGP</strong>}</div>}
             <div className="d-flex gap-2 flex-wrap">
               {box === 'received' && r.status === 'pending' && (<>
-                <button className="btn btn-amber btn-sm" onClick={() => setOpen(open === r.id ? null : r.id)}>{t('send_proposal')}</button>
+                <button className="btn btn-amber btn-sm" onClick={() => { setOpen(open === r.id ? null : r.id); setPf({ proposal: '', price: '' }); }}>{t('send_proposal')}</button>
                 <button className="btn btn-outline-danger btn-sm" onClick={() => decide(r.id, 'declined')}>{t('decline')}</button>
               </>)}
               {box === 'sent' && r.status === 'proposal' && (<>
@@ -47,7 +47,7 @@ export default function Requests() {
             {open === r.id && (
               <div className="mt-3 row g-2">
                 <div className="col-md-8"><textarea className="form-control" rows={3} placeholder={t('proposal')} value={pf.proposal} onChange={(e) => setPf({ ...pf, proposal: e.target.value })} /></div>
-                <div className="col-md-4"><input className="form-control mb-2" type="number" placeholder={t('price')} value={pf.price} onChange={(e) => setPf({ ...pf, price: e.target.value })} /><button className="btn btn-amber w-100" onClick={() => sendProposal(r.id)}>{t('send')}</button></div>
+                <div className="col-md-4"><input className="form-control mb-2" type="number" min="0" placeholder={t('price')} value={pf.price} onChange={(e) => setPf({ ...pf, price: e.target.value })} /><button className="btn btn-amber w-100" onClick={() => sendProposal(r.id)}>{t('send')}</button></div>
               </div>
             )}
           </div>

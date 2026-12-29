@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { api } from '../api';
 import { useLang } from '../i18n';
-import { Counter, Reveal, StatusBadge } from '../ui';
+import { Alert, Counter, Reveal, StatusBadge } from '../ui';
 
 export default function Dashboard() {
   const { t } = useLang();
   const [d, setD] = useState(null);
-  useEffect(() => { api('/dashboard').then(setD); }, []);
+  const [err, setErr] = useState('');
+  useEffect(() => { api('/dashboard').then(setD).catch((e) => setErr(e.message)); }, []);
+  if (err) return <div className="page container"><Alert error={err} /></div>;
   if (!d) return <div className="page container"><div className="spinner-border text-warning" /></div>;
+  if (!d.company) return <Navigate to="/admin" replace />; // admins have no company dashboard
   const max = Math.max(1, ...d.monthly.map((m) => m.n));
   const stats = [['bi-send', t('sent'), d.sent], ['bi-inbox', t('received'), d.received], ['bi-hourglass-split', t('pending'), d.status.pending || 0], ['bi-check2-circle', t('accepted'), d.status.accepted || 0], ['bi-chat-dots', t('nav_messages') + ' (' + t('unread') + ')', d.unreadMessages], ['bi-diagram-3', t('nav_directory'), d.network]];
   return (

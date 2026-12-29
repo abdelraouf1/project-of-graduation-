@@ -45,6 +45,9 @@ cd frontend && npm install && npm run dev   # http://localhost:5173 (proxies /ap
 Works **offline** with a built-in local engine. Set `ANTHROPIC_API_KEY` in `.env` to switch to a Claude model
 (`AI_MODEL`) for smarter ranking, drafting and answers; the UI shows which engine answered. Keys stay on the server.
 
+## Private links
+The **Private links** page creates secret share URLs (`/s/<token>`) to your company profile or any web page, with an optional passcode, expiry date, view count and revoke.
+
 ## Photos
 Landing and demo company photos are real industrial photographs in `frontend/public/media/` (hero, gallery, factory floors, warehouses). Until a file exists, the site shows an animated industrial gradient. With Docker the folder is mounted, so replacing a JPEG needs no rebuild.
 
@@ -69,5 +72,5 @@ docker-compose.yml, .env.example
 ## API summary
 `POST /api/auth/register|login` · `GET /api/auth/me` · `GET /api/companies` (q, role, city, verified) · `GET|PUT /api/companies/:id|me` ·
 `GET|POST /api/requests` · `POST /api/requests/:id/proposal|decision` · `GET /api/messages/conversations|thread/:userId` · `POST /api/messages` ·
-`GET /api/notifications` · `GET /api/dashboard` · `POST /api/ai/match|draft|chat` · `/api/admin/*` (admin only).
+`GET /api/notifications` · `GET /api/dashboard` · `POST /api/ai/match|draft|chat|profile` · `GET|POST /api/links` · `POST /api/links/:id/revoke` · `DELETE /api/links/:id` · `POST /api/shared/:token` · `/api/admin/*` (admin only).
 Messaging and notifications use simple REST polling (5–15 s) instead of WebSockets.

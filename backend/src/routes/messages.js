@@ -19,6 +19,8 @@ r.get('/conversations', wrap(async (req, res) => {
 
 r.get('/thread/:userId', wrap(async (req, res) => {
   const other = Number(req.params.userId);
+  const u = await q('SELECT id FROM users WHERE id=$1', [other]);
+  if (!u.rows[0]) throw httpError(404, 'User not found');
   await q('UPDATE messages SET read=true WHERE from_user=$1 AND to_user=$2', [other, req.user.id]);
   const { rows } = await q(
     `SELECT * FROM messages WHERE (from_user=$1 AND to_user=$2) OR (from_user=$2 AND to_user=$1) ORDER BY created_at`,

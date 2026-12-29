@@ -10,10 +10,15 @@ export function AuthProvider({ children }) {
   const load = async () => {
     if (!getToken()) { setReady(true); return; }
     try { const d = await api('/auth/me'); setUser(d.user); setCompany(d.company); }
-    catch { setToken(null); setUser(null); }
+    catch (e) { if (e.status === 401 || e.status === 403) { setToken(null); setUser(null); } }
     setReady(true);
   };
   useEffect(() => { load(); }, []);
+  useEffect(() => {
+    const expire = () => { setToken(null); setUser(null); setCompany(null); };
+    window.addEventListener('session-expired', expire);
+    return () => window.removeEventListener('session-expired', expire);
+  }, []);
 
   const login = async (email, password) => { const d = await api('/auth/login', { method: 'POST', body: { email, password } }); setToken(d.token); await load(); return d.user; };
   const register = async (body) => { const d = await api('/auth/register', { method: 'POST', body }); setToken(d.token); await load(); return d.user; };
